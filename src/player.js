@@ -128,24 +128,42 @@ export class Player {
   draw(ctx, camera) {
     const sx = Math.round(this.x - camera.x);
     const sy = Math.round(this.y - camera.y);
-    const bob = this.onGround && Math.abs(this.vx) > 10 ? Math.sin(this.animTimer) * 2 : 0;
+    const isRunning = this.onGround && Math.abs(this.vx) > 10;
+    const bob = isRunning ? Math.sin(this.animTimer) * 2 : 0;
+    const stride = isRunning ? Math.sin(this.animTimer) * 4 : 0;
 
     ctx.save();
     ctx.translate(sx + this.width / 2, sy + this.height / 2 + bob);
     ctx.scale(this.facing, 1);
 
-    // Surveyor cloak / body
-    ctx.fillStyle = "#3a4f66";
-    ctx.fillRect(-11, -6, 22, 24);
+    // Work trousers (denim) + animated stride
+    ctx.fillStyle = "#2b4263";
+    ctx.fillRect(-9, 8, 8, 10 + (stride > 0 ? 1 : 0));
+    ctx.fillRect(1, 8, 8, 10 + (stride < 0 ? 1 : 0));
 
-    // Brass belt
+    // Sturdy work boots
+    ctx.fillStyle = "#4a2e1b";
+    ctx.fillRect(-10 - stride * 0.4, 16, 9, 4);
+    ctx.fillRect(1 + stride * 0.4, 16, 9, 4);
+
+    // Work shirt sleeves
+    ctx.fillStyle = "#4c5a6b";
+    ctx.fillRect(-12, -5, 24, 13);
+
+    // High-visibility safety vest
+    ctx.fillStyle = "#f26b1d";
+    ctx.fillRect(-10, -6, 20, 14);
+
+    // Reflective vest stripes
+    ctx.fillStyle = "#e8f1f5";
+    ctx.fillRect(-10, -1, 20, 2);
+    ctx.fillRect(-10, 3, 20, 2);
+
+    // Tool belt
+    ctx.fillStyle = "#5c3b24";
+    ctx.fillRect(-11, 6, 22, 3);
     ctx.fillStyle = "#c99a49";
-    ctx.fillRect(-11, 6, 22, 4);
-
-    // Boots
-    ctx.fillStyle = "#2b211c";
-    ctx.fillRect(-10, 16, 8, 4);
-    ctx.fillRect(2, 16, 8, 4);
+    ctx.fillRect(-2, 6, 4, 3);
 
     // Head
     ctx.fillStyle = "#f2cfb1";
@@ -155,16 +173,12 @@ export class Player {
     ctx.fillStyle = "#18141c";
     ctx.fillRect(2, -13, 3, 3);
 
-    // Surveyor's brimmed hat
-    ctx.fillStyle = "#7a4932";
-    ctx.fillRect(-13, -20, 26, 4);
-    ctx.fillRect(-9, -26, 18, 6);
-
-    // Theodolite brass lens on shoulder
-    ctx.fillStyle = "#e0b65c";
-    ctx.fillRect(6, -4, 8, 5);
-    ctx.fillStyle = "#7fd4d8";
-    ctx.fillRect(12, -3, 3, 3);
+    // Yellow construction hard hat
+    ctx.fillStyle = "#f5c22e";
+    ctx.fillRect(-10, -24, 20, 7);
+    ctx.fillRect(-10, -19, 25, 3); // front brim
+    ctx.fillStyle = "#ffe37a";
+    ctx.fillRect(-7, -23, 12, 2); // highlight
 
     ctx.restore();
   }
