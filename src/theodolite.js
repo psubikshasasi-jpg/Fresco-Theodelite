@@ -8,6 +8,9 @@ export class Theodolite {
     this.endX = 0;
     this.endY = 0;
     this.distance = 0;
+    this.hitPlatform = false;
+    this.isAligned = false;
+    this.alignReason = "";
     this.pulseTimer = 0;
     this.maxRange = 900;
     this.tesserae = [];
@@ -46,13 +49,13 @@ export class Theodolite {
     const cos = Math.cos(this.angle);
     const sin = Math.sin(this.angle);
     let dist = 0;
+    let hit = false;
 
     while (dist < this.maxRange) {
       dist += step;
       const rx = this.originX + cos * dist;
       const ry = this.originY + sin * dist;
 
-      let hit = false;
       for (const p of platforms) {
         if (rx >= p.x && rx <= p.x + p.width && ry >= p.y && ry <= p.y + p.height) {
           hit = true;
@@ -63,8 +66,23 @@ export class Theodolite {
     }
 
     this.distance = dist;
+    this.hitPlatform = hit;
     this.endX = this.originX + cos * dist;
     this.endY = this.originY + sin * dist;
+
+    // Alignment check: must be near-horizontal (walkable slope) and anchored on a platform
+    const walkableSlope = Math.abs(sin) <= 0.45;
+    const validSpan = dist >= 30;
+    this.isAligned = hit && walkableSlope && validSpan;
+    if (!walkableSlope) {
+      this.alignReason = "TOO STEEP";
+    } else if (!hit) {
+      this.alignReason = "NO ANCHOR";
+    } else if (!validSpan) {
+      this.alignReason = "TOO CLOSE";
+    } else {
+      this.alignReason = "ALIGNED";
+    }
 
     if (this.pulseTimer > 0) {
       this.pulseTimer = Math.max(0, this.pulseTimer - dt);
@@ -82,11 +100,13 @@ export class Theodolite {
       }
     }
 
-    // Left-click creates a solid laser bridge across the chasm & surveys frescoes
+    // Left-click creates a solid laser bridge ONLY when alignment is correct
     if (input.mouse.justPressed) {
       this.pulseTimer = 0.28;
-      this.createBridge();
-      this.spawnTesserae(this.endX, this.endY, 10);
+      if (this.isAligned) {
+        this.createBridge();
+        this.spawnTesserae(this.endX, this.endY, 10);
+      }
       this.checkFrescoSurvey(frescoes, cos, sin, dist);
     }
   }
@@ -208,11 +228,13 @@ export class Theodolite {
 
     // Straight laser beam from the Theodolite across gaps
     const pulsing = this.pulseTimer > 0;
+    const beamGlow = this.isAligned
+      ? "rgba(78, 242, 161, 0.45)"
+      : "rgba(232, 93, 74, 0.35)";
+    const beamCore = this.isAligned ? "#4ef2a1" : "#e85d4a";
 
     // Outer beam glow
-    ctx.strokeStyle = pulsing
-      ? "rgba(255, 222, 120, 0.55)"
-      : "rgba(127, 212, 216, 0.35)";
+    ctx.strokeStyle = pulsing && this.isAligned ? "rgba(255, 222, 120, 0.65)" : beamGlow;
     ctx.lineWidth = pulsing ? 6 : 4;
     ctx.beginPath();
     ctx.moveTo(ox, oy);
@@ -220,7 +242,7 @@ export class Theodolite {
     ctx.stroke();
 
     // Inner straight laser core
-    ctx.strokeStyle = pulsing ? "#fff3b0" : "#8ff5f8";
+    ctx.strokeStyle = pulsing && this.isAligned ? "#fff3b0" : beamCore;
     ctx.lineWidth = pulsing ? 2.5 : 1.5;
     ctx.beginPath();
     ctx.moveTo(ox, oy);
@@ -228,9 +250,9 @@ export class Theodolite {
     ctx.stroke();
 
     // Laser impact point across the gap
-    ctx.fillStyle = pulsing ? "#ffe37a" : "#8ff5f8";
+    ctx.fillStyle = beamCore;
     ctx.beginPath();
-    ctx.arc(ex, ey, pulsing ? 4.5 : 3, 0, Math.PI * 2);
+    ctx.arc(ex, ey, this.isAligned ? 4.5 : 3, 0, Math.PI * 2);
     ctx.fill();
 
     // Rotating brass Theodolite transit scope at player origin
@@ -268,17 +290,21 @@ export class Theodolite {
       }
     }
 
-    ctx.strokeStyle = active ? "#ffe37a" : "#c99a49";
+    ctx.strokeStyle = this.isAligned ? "#4ef2a1" : "#e85d4a";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.arc(mx, my, 14, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Angle & distance readout near reticle
+    // Angle, distance & alignment indicator near reticle
     const deg = Math.round((-this.angle * 180) / Math.PI);
-    ctx.fillStyle = "rgba(244, 235, 217, 0.85)";
-    ctx.font = "11px monospace";
-    ctx.fillText(`${deg}° · ${Math.round(this.distance)}m`, mx + 18, my - 12);
+    ctx.fillStyle = this.isAligned ? "#4ef2a1" : "#e85d4a";
+    ctx.font = "bold 11px monospace";
+    ctx.fillText(
+      `${deg}° · ${Math.round(this.distance)}m · ${this.alignReason}`,
+      mx + 18,
+      my - 12
+    );
 
     ctx.restore();
   }
