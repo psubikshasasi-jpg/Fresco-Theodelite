@@ -39,6 +39,7 @@ function updateHud() {
 function startGame() {
   level.reset();
   player.reset();
+  theodolite.reset();
   camera.reset(player);
   elapsed = 0;
   gameState = "playing";
@@ -66,7 +67,8 @@ function loop(now) {
     if (input.wasPressed("KeyR")) {
       startGame();
     } else {
-      player.update(dt, input, level.platforms);
+      const allPlatforms = [...level.platforms, ...theodolite.getBridgeColliders()];
+      player.update(dt, input, allPlatforms);
       camera.follow(player, dt);
       theodolite.update(dt, player, input, camera, level.platforms, level.frescoes);
 

@@ -11,8 +11,16 @@ export class Theodolite {
     this.pulseTimer = 0;
     this.maxRange = 900;
     this.tesserae = [];
+    this.bridges = [];
+    this.maxBridges = 3;
     this.lastMouseX = -1;
     this.lastMouseY = -1;
+  }
+
+  reset() {
+    this.bridges = [];
+    this.tesserae = [];
+    this.pulseTimer = 0;
   }
 
   update(dt, player, input, camera, platforms, frescoes) {
@@ -74,12 +82,58 @@ export class Theodolite {
       }
     }
 
-    // Left-click fires a Plaster-Mosaic Theodolite pulse
+    // Left-click creates a solid laser bridge across the chasm & surveys frescoes
     if (input.mouse.justPressed) {
       this.pulseTimer = 0.28;
+      this.createBridge();
       this.spawnTesserae(this.endX, this.endY, 10);
       this.checkFrescoSurvey(frescoes, cos, sin, dist);
     }
+  }
+
+  createBridge() {
+    const dx = this.endX - this.originX;
+    const dy = this.endY - this.originY;
+    const len = Math.hypot(dx, dy);
+    if (len < 24) return;
+
+    // Build stepped AABB colliders along the beam so the player can walk across
+    const stepSize = 14;
+    const steps = Math.max(2, Math.floor(len / stepSize));
+    const colliders = [];
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      const cx = this.originX + dx * t;
+      const cy = this.originY + dy * t;
+      colliders.push({
+        x: cx - 8,
+        y: cy - 5,
+        width: 16,
+        height: 10,
+      });
+    }
+
+    this.bridges.push({
+      x1: this.originX,
+      y1: this.originY,
+      x2: this.endX,
+      y2: this.endY,
+      colliders,
+    });
+
+    if (this.bridges.length > this.maxBridges) {
+      this.bridges.shift();
+    }
+  }
+
+  getBridgeColliders() {
+    const all = [];
+    for (const b of this.bridges) {
+      for (const c of b.colliders) {
+        all.push(c);
+      }
+    }
+    return all;
   }
 
   spawnTesserae(wx, wy, count) {
@@ -120,6 +174,37 @@ export class Theodolite {
     const ey = Math.round(this.endY - camera.y);
 
     ctx.save();
+
+    // Draw solid laser bridges
+    for (const b of this.bridges) {
+      const bx1 = Math.round(b.x1 - camera.x);
+      const by1 = Math.round(b.y1 - camera.y);
+      const bx2 = Math.round(b.x2 - camera.x);
+      const by2 = Math.round(b.y2 - camera.y);
+
+      ctx.strokeStyle = "rgba(127, 212, 216, 0.35)";
+      ctx.lineWidth = 14;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(bx1, by1);
+      ctx.lineTo(bx2, by2);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#8ff5f8";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(bx1, by1);
+      ctx.lineTo(bx2, by2);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(bx1, by1);
+      ctx.lineTo(bx2, by2);
+      ctx.stroke();
+    }
+    ctx.lineCap = "butt";
 
     // Straight laser beam from the Theodolite across gaps
     const pulsing = this.pulseTimer > 0;
