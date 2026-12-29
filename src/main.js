@@ -11,8 +11,12 @@ const overlay = document.getElementById("overlay");
 const overlayTitle = document.getElementById("overlay-title");
 const overlaySubtitle = document.getElementById("overlay-subtitle");
 const startBtn = document.getElementById("start-btn");
+const levelDisplay = document.getElementById("level-display");
 const frescoCounter = document.getElementById("fresco-counter");
+const bridgeStatus = document.getElementById("bridge-status");
+const playerStatus = document.getElementById("player-status");
 const timerDisplay = document.getElementById("timer-display");
+const hudMessage = document.getElementById("hud-message");
 
 const input = new InputHandler(canvas);
 let currentLevel = 1;
@@ -33,8 +37,27 @@ function formatTime(seconds) {
 }
 
 function updateHud() {
-  frescoCounter.textContent = `Lv ${currentLevel} · Frescoes: ${level.collectedCount} / ${level.totalFrescoes}`;
+  levelDisplay.textContent = `Level ${currentLevel}`;
+  frescoCounter.textContent = `Frescoes: ${level.collectedCount} / ${level.totalFrescoes}`;
+  bridgeStatus.textContent = `Bridges: ${theodolite.bridges.length} / ${theodolite.maxBridges}`;
   timerDisplay.textContent = formatTime(elapsed);
+
+  const onUnstable = level.platforms.some(
+    (p) => p.style === "unstable" && p.state === "crumbling"
+  );
+  if (gameState === "won") {
+    playerStatus.textContent = "Status: Complete";
+  } else if (onUnstable) {
+    playerStatus.textContent = "Status: Tile Crumbling!";
+    hudMessage.textContent = "Move quickly! Unstable floor tiles crumble in 2 seconds.";
+  } else if (theodolite.isAligned) {
+    playerStatus.textContent = "Status: Laser Aligned";
+    hudMessage.textContent = "Laser ALIGNED! Left-Click to build a solid laser bridge across the chasm.";
+  } else {
+    playerStatus.textContent = player.onGround ? "Status: Surveying" : "Status: Jumping";
+    hudMessage.textContent =
+      "Aim the Theodolite across a chasm until ALIGNED (green). Avoid spreading lime plaster!";
+  }
 }
 
 function loadLevel(num) {
