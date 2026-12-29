@@ -79,10 +79,13 @@ function loop(now) {
         camera.reset(player);
       }
 
-      const reachedGoal = level.update(player, dt);
+      const { reachedGoal, hitPlaster } = level.update(player, dt);
       updateHud();
 
-      if (reachedGoal) {
+      if (hitPlaster) {
+        player.reset();
+        camera.reset(player);
+      } else if (reachedGoal) {
         winGame();
       }
     }

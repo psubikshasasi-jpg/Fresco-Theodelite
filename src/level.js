@@ -41,6 +41,12 @@ export class Level {
       { x: 1200, y: 460, radius: 11 },
     ];
 
+    this.plasterHazards = [
+      { x: 200, y: 552, width: 56, height: 10 },
+      { x: 1170, y: 492, width: 52, height: 10 },
+      { x: 1450, y: 472, width: 64, height: 10 },
+    ];
+
     this.goal = { x: 1660, y: 400, width: 56, height: 80 };
     this.reset();
   }
@@ -106,7 +112,9 @@ export class Level {
       }
     }
 
-    return player.intersects(this.goal);
+    const reachedGoal = player.intersects(this.goal);
+    const hitPlaster = this.plasterHazards.some((h) => player.intersects(h));
+    return { reachedGoal, hitPlaster };
   }
 
   draw(ctx, camera, time) {
@@ -195,6 +203,9 @@ export class Level {
       }
     }
 
+    // Draw drying lime plaster hazards
+    this.drawPlasterHazards(ctx, camera, time);
+
     // Draw fresco fragments
     for (const f of this.frescoes) {
       if (f.collected) continue;
@@ -220,6 +231,30 @@ export class Level {
     ctx.fillRect(gx + 10, gy + 14, this.goal.width - 20, this.goal.height - 14);
     ctx.fillStyle = "#c99a49";
     ctx.fillRect(gx - 4, gy - 6, this.goal.width + 8, 8);
+  }
+
+  drawPlasterHazards(ctx, camera, time) {
+    for (const h of this.plasterHazards) {
+      const x = Math.round(h.x - camera.x);
+      const y = Math.round(h.y - camera.y);
+
+      // Caustic lime plaster pool
+      ctx.fillStyle = "#e8e4d5";
+      ctx.fillRect(x, y + 2, h.width, h.height - 2);
+      ctx.fillStyle = "#d9c382";
+      ctx.fillRect(x, y, h.width, 3);
+
+      // Bubbling & drying lime steam wisps
+      for (let i = 0; i < 3; i++) {
+        const bx = x + 10 + ((i * 19 + Math.floor(time * 8)) % (h.width - 16));
+        const by = y - 2 - ((time * 18 + i * 7) % 14);
+        const alpha = 0.55 - ((time * 18 + i * 7) % 14) / 26;
+        ctx.fillStyle = `rgba(244, 240, 224, ${Math.max(0, alpha)})`;
+        ctx.beginPath();
+        ctx.arc(bx, by, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
   }
 
   drawDecorations(ctx, camera, time) {
