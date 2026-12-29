@@ -8,6 +8,7 @@ const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
 
 const overlay = document.getElementById("overlay");
+const overlayCard = overlay.querySelector(".overlay-card");
 const overlayTitle = document.getElementById("overlay-title");
 const overlaySubtitle = document.getElementById("overlay-subtitle");
 const startBtn = document.getElementById("start-btn");
@@ -15,6 +16,11 @@ const instructionsBtn = document.getElementById("instructions-btn");
 const backBtn = document.getElementById("back-btn");
 const menuPanel = document.getElementById("menu-panel");
 const instructionsPanel = document.getElementById("instructions-panel");
+const endPanel = document.getElementById("end-panel");
+const endStats = document.getElementById("end-stats");
+const nextLevelBtn = document.getElementById("next-level-btn");
+const restartBtn = document.getElementById("restart-btn");
+const mainMenuBtn = document.getElementById("main-menu-btn");
 const lvl1Btn = document.getElementById("lvl1-btn");
 const lvl2Btn = document.getElementById("lvl2-btn");
 const levelDisplay = document.getElementById("level-display");
@@ -77,37 +83,75 @@ function loadLevel(num) {
 }
 
 function startGame() {
-  if (gameState === "won" && currentLevel === 1) {
-    loadLevel(2);
-  } else if (gameState === "won" && currentLevel === 2) {
-    loadLevel(1);
-  } else {
-    level.reset();
-    player.reset();
-    theodolite.reset();
-    camera.reset(player);
-  }
+  level.reset();
+  player.reset();
+  theodolite.reset();
+  camera.reset(player);
   elapsed = 0;
   gameState = "playing";
+  overlayCard.classList.remove("victory", "gameover");
   overlay.classList.add("hidden");
   updateHud();
 }
 
-function winGame() {
-  gameState = "won";
-  if (currentLevel === 1) {
-    overlayTitle.textContent = "Level 1 Complete!";
-    overlaySubtitle.textContent = `You reached the destination door with ${level.collectedCount} / ${level.totalFrescoes} frescoes in ${formatTime(elapsed)}.`;
-    startBtn.textContent = "Next: Level 2";
-  } else {
-    overlayTitle.textContent = "All Levels Complete!";
-    overlaySubtitle.textContent = `Master Surveyor! Level 2 cleared with ${level.collectedCount} / ${level.totalFrescoes} frescoes in ${formatTime(elapsed)}.`;
-    startBtn.textContent = "Play Again";
-  }
+function showMainMenu() {
+  gameState = "menu";
+  overlayCard.classList.remove("victory", "gameover");
+  overlayTitle.textContent = "Fresco Theodolite";
+  overlaySubtitle.textContent =
+    "Survey the Renaissance dome, align your Theodolite laser, and cross the chasms.";
+  endPanel.classList.add("hidden");
+  instructionsPanel.classList.add("hidden");
+  menuPanel.classList.remove("hidden");
   overlay.classList.remove("hidden");
 }
 
+function winGame() {
+  gameState = "won";
+  overlayCard.classList.remove("gameover");
+  overlayCard.classList.add("victory");
+  menuPanel.classList.add("hidden");
+  instructionsPanel.classList.add("hidden");
+  endPanel.classList.remove("hidden");
+
+  if (currentLevel === 1) {
+    overlayTitle.textContent = "Level 1 Complete!";
+    overlaySubtitle.textContent = "You reached the destination door safely.";
+    nextLevelBtn.classList.remove("hidden");
+  } else {
+    overlayTitle.textContent = "All Levels Complete!";
+    overlaySubtitle.textContent = "Master Surveyor! You conquered the Renaissance dome.";
+    nextLevelBtn.classList.add("hidden");
+  }
+
+  endStats.innerHTML = `<span><strong>Level:</strong> ${currentLevel}</span><span><strong>Frescoes:</strong> ${level.collectedCount} / ${level.totalFrescoes}</span><span><strong>Time:</strong> ${formatTime(elapsed)}</span>`;
+  overlay.classList.remove("hidden");
+  updateHud();
+}
+
+function gameOver(reason) {
+  gameState = "gameover";
+  overlayCard.classList.remove("victory");
+  overlayCard.classList.add("gameover");
+  menuPanel.classList.add("hidden");
+  instructionsPanel.classList.add("hidden");
+  endPanel.classList.remove("hidden");
+  nextLevelBtn.classList.add("hidden");
+
+  overlayTitle.textContent = "Game Over";
+  overlaySubtitle.textContent = reason;
+  endStats.innerHTML = `<span><strong>Level:</strong> ${currentLevel}</span><span><strong>Frescoes:</strong> ${level.collectedCount} / ${level.totalFrescoes}</span><span><strong>Time:</strong> ${formatTime(elapsed)}</span>`;
+  overlay.classList.remove("hidden");
+  updateHud();
+}
+
 startBtn.addEventListener("click", startGame);
+restartBtn.addEventListener("click", startGame);
+mainMenuBtn.addEventListener("click", showMainMenu);
+nextLevelBtn.addEventListener("click", () => {
+  selectLevel(2);
+  startGame();
+});
 
 instructionsBtn.addEventListener("click", () => {
   menuPanel.classList.add("hidden");
@@ -150,20 +194,18 @@ function loop(now) {
 
       theodolite.update(dt, player, input, camera, activePlatforms, level.frescoes);
 
-      // Respawn if fallen into a chasm
+      // Game over if fallen into a chasm
       if (player.y > level.height + 100) {
-        player.reset();
-        camera.reset(player);
-      }
+        gameOver("You fell into the chasm!");
+      } else {
+        const { reachedGoal, hitPlaster } = level.update(player, dt);
+        updateHud();
 
-      const { reachedGoal, hitPlaster } = level.update(player, dt);
-      updateHud();
-
-      if (hitPlaster) {
-        player.reset();
-        camera.reset(player);
-      } else if (reachedGoal) {
-        winGame();
+        if (hitPlaster) {
+          gameOver("Caught in caustic lime plaster!");
+        } else if (reachedGoal) {
+          winGame();
+        }
       }
     }
   } else if (input.wasAnyPressed(["Enter", "Space"])) {

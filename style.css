@@ -177,25 +177,49 @@ body {
   background: rgba(201, 154, 73, 0.18);
 }
 
-#start-btn {
+.overlay-card.victory {
+  border-color: #4ef2a1;
+  box-shadow: 0 0 36px rgba(78, 242, 161, 0.2);
+}
+
+.overlay-card.victory h1 {
+  color: #4ef2a1;
+}
+
+.overlay-card.gameover {
+  border-color: #e85d4a;
+  box-shadow: 0 0 36px rgba(232, 93, 74, 0.22);
+}
+
+.overlay-card.gameover h1 {
+  color: #e85d4a;
+}
+
+#start-btn,
+#restart-btn,
+#next-level-btn {
   appearance: none;
   border: none;
   background: var(--border-brass);
   color: #18141c;
   font-weight: 700;
   font-size: 1rem;
-  padding: 10px 26px;
+  padding: 10px 22px;
   border-radius: 6px;
   cursor: pointer;
   letter-spacing: 0.04em;
   transition: transform 0.1s ease, background 0.15s ease;
 }
 
-#start-btn:hover {
+#start-btn:hover,
+#restart-btn:hover,
+#next-level-btn:hover {
   background: #dfb15f;
   transform: translateY(-1px);
 }
 
-#start-btn:active {
+#start-btn:active,
+#restart-btn:active,
+#next-level-btn:active {
   transform: translateY(0);
 }
