@@ -16,6 +16,10 @@ export class Level {
       { x: 390, y: 530, width: 150, height: 20, style: "wood" },
       { x: 600, y: 500, width: 160, height: 20, style: "wood" },
 
+      // Unstable floor tiles near the chasm & courtyard
+      { x: 840, y: 540, width: 90, height: 18, style: "unstable" },
+      { x: 970, y: 520, width: 90, height: 18, style: "unstable" },
+
       // Single tutorial chasm (x: 760 -> 1120) — aim Theodolite across to bridge!
       { x: 1120, y: 500, width: 160, height: 20, style: "wood" },
 
@@ -46,6 +50,16 @@ export class Level {
       ...f,
       collected: false,
     }));
+    for (const p of this.platforms) {
+      if (p.style === "unstable") {
+        p.state = "intact";
+        p.timer = 2.0;
+      }
+    }
+  }
+
+  getActivePlatforms() {
+    return this.platforms.filter((p) => p.state !== "gone");
   }
 
   get collectedCount() {
@@ -56,7 +70,30 @@ export class Level {
     return this.frescoes.length;
   }
 
-  update(player) {
+  update(player, dt) {
+    // Update unstable floor tiles
+    for (const p of this.platforms) {
+      if (p.style !== "unstable" || p.state === "gone") continue;
+
+      // Check if player is standing on top of this tile
+      const standingOn =
+        player.onGround &&
+        player.x + player.width > p.x &&
+        player.x < p.x + p.width &&
+        Math.abs(player.y + player.height - p.y) <= 2;
+
+      if (standingOn && p.state === "intact") {
+        p.state = "crumbling";
+      }
+
+      if (p.state === "crumbling") {
+        p.timer -= dt;
+        if (p.timer <= 0) {
+          p.state = "gone";
+        }
+      }
+    }
+
     const px = player.x + player.width / 2;
     const py = player.y + player.height / 2;
 
@@ -80,7 +117,11 @@ export class Level {
 
     // Draw platforms & walls
     for (const p of this.platforms) {
-      const x = Math.round(p.x - camera.x);
+      if (p.state === "gone") continue;
+
+      const shake =
+        p.state === "crumbling" ? Math.sin(time * 45) * 3 : 0;
+      const x = Math.round(p.x - camera.x + shake);
       const y = Math.round(p.y - camera.y);
 
       if (p.style === "stone") {
@@ -110,6 +151,32 @@ export class Level {
         ctx.fillStyle = "#c99a49";
         ctx.fillRect(x + 6, y + 8, 3, 3);
         ctx.fillRect(x + p.width - 9, y + 8, 3, 3);
+      } else if (p.style === "unstable") {
+        const crumbling = p.state === "crumbling";
+        const flash = crumbling && Math.floor(time * 12) % 2 === 0;
+        ctx.fillStyle = flash ? "#d4533b" : "#8c6d53";
+        ctx.fillRect(x, y, p.width, p.height);
+        ctx.fillStyle = crumbling ? "#ffb36b" : "#bfa07a";
+        ctx.fillRect(x, y, p.width, 4);
+
+        // Cracks
+        ctx.strokeStyle = "#2b1d18";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x + p.width * 0.3, y + 2);
+        ctx.lineTo(x + p.width * 0.35, y + p.height - 2);
+        ctx.moveTo(x + p.width * 0.7, y + 2);
+        ctx.lineTo(x + p.width * 0.65, y + p.height - 2);
+        ctx.stroke();
+
+        // Warning countdown bar when crumbling
+        if (crumbling) {
+          const ratio = Math.max(0, p.timer / 2.0);
+          ctx.fillStyle = "#18141c";
+          ctx.fillRect(x, y - 8, p.width, 4);
+          ctx.fillStyle = ratio > 0.4 ? "#ffb36b" : "#e85d4a";
+          ctx.fillRect(x, y - 8, Math.round(p.width * ratio), 4);
+        }
       } else if (p.style === "wall") {
         ctx.fillStyle = "#4b3f52";
         ctx.fillRect(x, y, p.width, p.height);

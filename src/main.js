@@ -67,10 +67,11 @@ function loop(now) {
     if (input.wasPressed("KeyR")) {
       startGame();
     } else {
-      const allPlatforms = [...level.platforms, ...theodolite.getBridgeColliders()];
+      const activePlatforms = level.getActivePlatforms();
+      const allPlatforms = [...activePlatforms, ...theodolite.getBridgeColliders()];
       player.update(dt, input, allPlatforms);
       camera.follow(player, dt);
-      theodolite.update(dt, player, input, camera, level.platforms, level.frescoes);
+      theodolite.update(dt, player, input, camera, activePlatforms, level.frescoes);
 
       // Respawn if fallen into a chasm
       if (player.y > level.height + 100) {
@@ -78,7 +79,7 @@ function loop(now) {
         camera.reset(player);
       }
 
-      const reachedGoal = level.update(player);
+      const reachedGoal = level.update(player, dt);
       updateHud();
 
       if (reachedGoal) {
