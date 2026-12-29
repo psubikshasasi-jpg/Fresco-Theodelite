@@ -1,0 +1,98 @@
+import { InputHandler } from "./input.js";
+import { Player } from "./player.js";
+import { Level } from "./level.js";
+import { Camera } from "./camera.js";
+
+const canvas = document.getElementById("game-canvas");
+const ctx = canvas.getContext("2d");
+
+const overlay = document.getElementById("overlay");
+const overlayTitle = document.getElementById("overlay-title");
+const overlaySubtitle = document.getElementById("overlay-subtitle");
+const startBtn = document.getElementById("start-btn");
+const frescoCounter = document.getElementById("fresco-counter");
+const timerDisplay = document.getElementById("timer-display");
+
+const input = new InputHandler();
+const level = new Level();
+const player = new Player(level.spawn.x, level.spawn.y);
+const camera = new Camera(canvas.width, canvas.height, level.width, level.height);
+
+let gameState = "menu"; // "menu" | "playing" | "won"
+let elapsed = 0;
+let lastTime = performance.now();
+
+function formatTime(seconds) {
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  const tenths = Math.floor((seconds * 10) % 10);
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}.${tenths}`;
+}
+
+function updateHud() {
+  frescoCounter.textContent = `Frescoes: ${level.collectedCount} / ${level.totalFrescoes}`;
+  timerDisplay.textContent = formatTime(elapsed);
+}
+
+function startGame() {
+  level.reset();
+  player.reset();
+  camera.reset(player);
+  elapsed = 0;
+  gameState = "playing";
+  overlay.classList.add("hidden");
+  updateHud();
+}
+
+function winGame() {
+  gameState = "won";
+  overlayTitle.textContent = "Survey Complete!";
+  overlaySubtitle.textContent = `Collected ${level.collectedCount} / ${level.totalFrescoes} frescoes in ${formatTime(elapsed)}.`;
+  startBtn.textContent = "Survey Again";
+  overlay.classList.remove("hidden");
+}
+
+startBtn.addEventListener("click", startGame);
+
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+
+  if (gameState === "playing") {
+    elapsed += dt;
+
+    if (input.wasPressed("KeyR")) {
+      startGame();
+    } else {
+      player.update(dt, input, level.platforms);
+      camera.follow(player, dt);
+
+      // Respawn if fallen into a chasm
+      if (player.y > level.height + 100) {
+        player.reset();
+        camera.reset(player);
+      }
+
+      const reachedGoal = level.update(player);
+      updateHud();
+
+      if (reachedGoal) {
+        winGame();
+      }
+    }
+  } else if (input.wasAnyPressed(["Enter", "Space"])) {
+    startGame();
+  }
+
+  // Render
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  level.draw(ctx, camera, now / 1000);
+  player.draw(ctx, camera);
+
+  input.endFrame();
+  requestAnimationFrame(loop);
+}
+
+camera.reset(player);
+updateHud();
+requestAnimationFrame(loop);

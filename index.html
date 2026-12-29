@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fresco Theodolite</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="game-shell">
+    <header class="hud" aria-label="Game status">
+      <div class="hud-brand">FRESCO THEODOLITE</div>
+      <div class="hud-stats">
+        <span id="fresco-counter">Frescoes: 0 / 5</span>
+        <span id="timer-display">00:00.0</span>
+      </div>
+    </header>
+
+    <div class="canvas-stage">
+      <canvas id="game-canvas" width="960" height="540"></canvas>
+
+      <div id="overlay" class="overlay">
+        <div class="overlay-card">
+          <h1 id="overlay-title">Fresco Theodolite</h1>
+          <p id="overlay-subtitle">
+            Survey the ruined aqueducts and recover the lost fresco fragments.
+          </p>
+          <div class="controls-list">
+            <span><strong>Move:</strong> A / D or &larr; / &rarr;</span>
+            <span><strong>Jump:</strong> W, &uarr;, or Space</span>
+            <span><strong>Restart:</strong> R</span>
+          </div>
+          <button id="start-btn" type="button">Start Survey</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
