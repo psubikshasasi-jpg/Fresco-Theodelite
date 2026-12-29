@@ -84,6 +84,11 @@ export class Theodolite {
       this.alignReason = "ALIGNED";
     }
 
+    // Make active bridges disappear when alignment is lost
+    if (!this.isAligned && this.bridges.length > 0) {
+      this.bridges = [];
+    }
+
     if (this.pulseTimer > 0) {
       this.pulseTimer = Math.max(0, this.pulseTimer - dt);
     }
