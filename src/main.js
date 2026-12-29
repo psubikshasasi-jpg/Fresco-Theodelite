@@ -15,9 +15,10 @@ const frescoCounter = document.getElementById("fresco-counter");
 const timerDisplay = document.getElementById("timer-display");
 
 const input = new InputHandler(canvas);
-const level = new Level();
-const player = new Player(level.spawn.x, level.spawn.y);
-const camera = new Camera(canvas.width, canvas.height, level.width, level.height);
+let currentLevel = 1;
+let level = new Level(currentLevel);
+let player = new Player(level.spawn.x, level.spawn.y);
+let camera = new Camera(canvas.width, canvas.height, level.width, level.height);
 const theodolite = new Theodolite();
 
 let gameState = "menu"; // "menu" | "playing" | "won"
@@ -32,15 +33,31 @@ function formatTime(seconds) {
 }
 
 function updateHud() {
-  frescoCounter.textContent = `Frescoes: ${level.collectedCount} / ${level.totalFrescoes}`;
+  frescoCounter.textContent = `Lv ${currentLevel} · Frescoes: ${level.collectedCount} / ${level.totalFrescoes}`;
   timerDisplay.textContent = formatTime(elapsed);
 }
 
-function startGame() {
-  level.reset();
-  player.reset();
+function loadLevel(num) {
+  currentLevel = num;
+  level = new Level(currentLevel);
+  player = new Player(level.spawn.x, level.spawn.y);
+  camera = new Camera(canvas.width, canvas.height, level.width, level.height);
   theodolite.reset();
   camera.reset(player);
+  updateHud();
+}
+
+function startGame() {
+  if (gameState === "won" && currentLevel === 1) {
+    loadLevel(2);
+  } else if (gameState === "won" && currentLevel === 2) {
+    loadLevel(1);
+  } else {
+    level.reset();
+    player.reset();
+    theodolite.reset();
+    camera.reset(player);
+  }
   elapsed = 0;
   gameState = "playing";
   overlay.classList.add("hidden");
@@ -49,9 +66,15 @@ function startGame() {
 
 function winGame() {
   gameState = "won";
-  overlayTitle.textContent = "Level 1 Complete!";
-  overlaySubtitle.textContent = `You reached the destination door with ${level.collectedCount} / ${level.totalFrescoes} frescoes in ${formatTime(elapsed)}.`;
-  startBtn.textContent = "Play Again";
+  if (currentLevel === 1) {
+    overlayTitle.textContent = "Level 1 Complete!";
+    overlaySubtitle.textContent = `You reached the destination door with ${level.collectedCount} / ${level.totalFrescoes} frescoes in ${formatTime(elapsed)}.`;
+    startBtn.textContent = "Next: Level 2";
+  } else {
+    overlayTitle.textContent = "All Levels Complete!";
+    overlaySubtitle.textContent = `Master Surveyor! Level 2 cleared with ${level.collectedCount} / ${level.totalFrescoes} frescoes in ${formatTime(elapsed)}.`;
+    startBtn.textContent = "Play Again";
+  }
   overlay.classList.remove("hidden");
 }
 

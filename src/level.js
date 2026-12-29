@@ -1,11 +1,23 @@
 import { RenaissanceBackground } from "./background.js";
 
 export class Level {
-  constructor() {
+  constructor(levelNumber = 1) {
+    this.levelNumber = levelNumber;
+    this.background = new RenaissanceBackground(960, 540);
+
+    if (levelNumber === 2) {
+      this.setupLevel2();
+    } else {
+      this.setupLevel1();
+    }
+
+    this.reset();
+  }
+
+  setupLevel1() {
     this.width = 1800;
     this.height = 720;
     this.spawn = { x: 80, y: 500 };
-    this.background = new RenaissanceBackground(960, 540);
 
     this.platforms = [
       // Starting terrace & boundary wall
@@ -48,7 +60,57 @@ export class Level {
     ];
 
     this.goal = { x: 1660, y: 400, width: 56, height: 80 };
-    this.reset();
+  }
+
+  setupLevel2() {
+    this.width = 2600;
+    this.height = 720;
+    this.spawn = { x: 70, y: 500 };
+
+    this.platforms = [
+      // Starting terrace & boundary wall
+      { x: 0, y: 360, width: 28, height: 200, style: "wall" },
+      { x: 0, y: 560, width: 260, height: 160, style: "stone" },
+
+      // Large Chasm 1 (x: 260 -> 660) — Theodolite #1
+      { x: 660, y: 530, width: 140, height: 20, style: "wood" },
+      { x: 860, y: 480, width: 90, height: 18, style: "unstable" },
+      { x: 1010, y: 460, width: 170, height: 24, style: "stone" },
+
+      // Large Chasm 2 (x: 1180 -> 1600) — Theodolite #2
+      { x: 1600, y: 430, width: 150, height: 20, style: "wood" },
+      { x: 1810, y: 380, width: 90, height: 18, style: "unstable" },
+      { x: 1960, y: 410, width: 140, height: 20, style: "wood" },
+
+      // Large Chasm 3 (x: 2100 -> 2320) — Theodolite #3
+      { x: 2320, y: 440, width: 280, height: 280, style: "stone" },
+    ];
+
+    this.decorations = [
+      { type: "theodolite_stand", x: 200, y: 516 },
+      { type: "lantern", x: 120, y: 520 },
+      { type: "theodolite_stand", x: 1120, y: 416 },
+      { type: "lantern", x: 1040, y: 420 },
+      { type: "theodolite_stand", x: 2050, y: 366 },
+      { type: "balustrade", x: 2340, y: 416, width: 90 },
+      { type: "lantern", x: 2520, y: 400 },
+    ];
+
+    this.initialFrescoes = [
+      { x: 460, y: 500, radius: 11 },
+      { x: 905, y: 440, radius: 11 },
+      { x: 1390, y: 400, radius: 11 },
+      { x: 1855, y: 340, radius: 11 },
+      { x: 2210, y: 380, radius: 11 },
+    ];
+
+    this.plasterHazards = [
+      { x: 710, y: 522, width: 48, height: 10 },
+      { x: 1050, y: 452, width: 52, height: 10 },
+      { x: 1650, y: 422, width: 48, height: 10 },
+    ];
+
+    this.goal = { x: 2450, y: 360, width: 56, height: 80 };
   }
 
   reset() {
