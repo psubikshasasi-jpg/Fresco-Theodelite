@@ -49,9 +49,9 @@ function startGame() {
 
 function winGame() {
   gameState = "won";
-  overlayTitle.textContent = "Survey Complete!";
-  overlaySubtitle.textContent = `Collected ${level.collectedCount} / ${level.totalFrescoes} frescoes in ${formatTime(elapsed)}.`;
-  startBtn.textContent = "Survey Again";
+  overlayTitle.textContent = "Level 1 Complete!";
+  overlaySubtitle.textContent = `You reached the destination door with ${level.collectedCount} / ${level.totalFrescoes} frescoes in ${formatTime(elapsed)}.`;
+  startBtn.textContent = "Play Again";
   overlay.classList.remove("hidden");
 }
 

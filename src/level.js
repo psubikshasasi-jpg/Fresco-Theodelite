@@ -222,15 +222,34 @@ export class Level {
       ctx.restore();
     }
 
-    // Draw goal archway
+    // Draw destination door at end of Level 1
     const gx = Math.round(this.goal.x - camera.x);
     const gy = Math.round(this.goal.y - camera.y);
+
+    // Warm golden doorway aura
+    ctx.fillStyle = "rgba(201, 154, 73, 0.18)";
+    ctx.fillRect(gx - 8, gy - 10, this.goal.width + 16, this.goal.height + 10);
+
+    // Stone doorframe
     ctx.fillStyle = "#7a6a58";
     ctx.fillRect(gx, gy, this.goal.width, this.goal.height);
-    ctx.fillStyle = "#18141c";
-    ctx.fillRect(gx + 10, gy + 14, this.goal.width - 20, this.goal.height - 14);
     ctx.fillStyle = "#c99a49";
     ctx.fillRect(gx - 4, gy - 6, this.goal.width + 8, 8);
+
+    // Wooden double door panels
+    ctx.fillStyle = "#6e4228";
+    ctx.fillRect(gx + 8, gy + 10, this.goal.width - 16, this.goal.height - 10);
+    ctx.strokeStyle = "#3d2314";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(gx + this.goal.width / 2, gy + 10);
+    ctx.lineTo(gx + this.goal.width / 2, gy + this.goal.height);
+    ctx.stroke();
+
+    // Brass door handles
+    ctx.fillStyle = "#ffe37a";
+    ctx.fillRect(gx + this.goal.width / 2 - 6, gy + 44, 3, 6);
+    ctx.fillRect(gx + this.goal.width / 2 + 3, gy + 44, 3, 6);
   }
 
   drawPlasterHazards(ctx, camera, time) {
