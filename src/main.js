@@ -2,6 +2,7 @@ import { InputHandler } from "./input.js";
 import { Player } from "./player.js";
 import { Level } from "./level.js";
 import { Camera } from "./camera.js";
+import { Theodolite } from "./theodolite.js";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -13,10 +14,11 @@ const startBtn = document.getElementById("start-btn");
 const frescoCounter = document.getElementById("fresco-counter");
 const timerDisplay = document.getElementById("timer-display");
 
-const input = new InputHandler();
+const input = new InputHandler(canvas);
 const level = new Level();
 const player = new Player(level.spawn.x, level.spawn.y);
 const camera = new Camera(canvas.width, canvas.height, level.width, level.height);
+const theodolite = new Theodolite();
 
 let gameState = "menu"; // "menu" | "playing" | "won"
 let elapsed = 0;
@@ -66,6 +68,7 @@ function loop(now) {
     } else {
       player.update(dt, input, level.platforms);
       camera.follow(player, dt);
+      theodolite.update(dt, player, input, camera, level.platforms, level.frescoes);
 
       // Respawn if fallen into a chasm
       if (player.y > level.height + 100) {
@@ -88,6 +91,9 @@ function loop(now) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   level.draw(ctx, camera, now / 1000);
   player.draw(ctx, camera);
+  if (gameState === "playing") {
+    theodolite.draw(ctx, camera, input);
+  }
 
   input.endFrame();
   requestAnimationFrame(loop);
