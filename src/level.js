@@ -73,16 +73,19 @@ export class Level {
       { x: 0, y: 560, width: 260, height: 160, style: "stone" },
 
       // Large Chasm 1 (x: 260 -> 660) — Theodolite #1
-      { x: 660, y: 530, width: 140, height: 20, style: "wood" },
-      { x: 860, y: 480, width: 90, height: 18, style: "unstable" },
-      { x: 1010, y: 460, width: 170, height: 24, style: "stone" },
+      { x: 660, y: 530, width: 120, height: 20, style: "wood" },
+      { x: 830, y: 495, width: 80, height: 18, style: "unstable" },
+      { x: 945, y: 475, width: 80, height: 18, style: "unstable" },
+      { x: 1060, y: 460, width: 160, height: 24, style: "stone" },
 
-      // Large Chasm 2 (x: 1180 -> 1600) — Theodolite #2
-      { x: 1600, y: 430, width: 150, height: 20, style: "wood" },
-      { x: 1810, y: 380, width: 90, height: 18, style: "unstable" },
-      { x: 1960, y: 410, width: 140, height: 20, style: "wood" },
+      // Large Chasm 2 (x: 1220 -> 1600) — Theodolite #2
+      { x: 1600, y: 430, width: 130, height: 20, style: "wood" },
+      { x: 1780, y: 395, width: 80, height: 18, style: "unstable" },
+      { x: 1895, y: 375, width: 80, height: 18, style: "unstable" },
+      { x: 2010, y: 410, width: 130, height: 20, style: "wood" },
 
-      // Large Chasm 3 (x: 2100 -> 2320) — Theodolite #3
+      // Large Chasm 3 (x: 2140 -> 2320) — Theodolite #3
+      { x: 2200, y: 425, width: 80, height: 18, style: "unstable" },
       { x: 2320, y: 440, width: 280, height: 280, style: "stone" },
     ];
 
@@ -122,6 +125,11 @@ export class Level {
       if (p.style === "unstable") {
         p.state = "intact";
         p.timer = 2.0;
+      }
+    }
+    for (const d of this.decorations) {
+      if (d.type === "theodolite_stand") {
+        d.activated = false;
       }
     }
   }
@@ -164,6 +172,17 @@ export class Level {
 
     const px = player.x + player.width / 2;
     const py = player.y + player.height / 2;
+
+    // Activate nearby Theodolite stations
+    for (const d of this.decorations) {
+      if (d.type === "theodolite_stand" && !d.activated) {
+        const dx = px - (d.x + 12);
+        const dy = py - (d.y + 22);
+        if (dx * dx + dy * dy < 48 * 48) {
+          d.activated = true;
+        }
+      }
+    }
 
     for (const f of this.frescoes) {
       if (f.collected) continue;
@@ -389,9 +408,9 @@ export class Level {
         ctx.stroke();
 
         // Brass Theodolite head
-        ctx.fillStyle = "#c99a49";
+        ctx.fillStyle = d.activated ? "#4ef2a1" : "#c99a49";
         ctx.fillRect(x + 4, y + 6, 16, 8);
-        ctx.fillStyle = "#7fd4d8";
+        ctx.fillStyle = d.activated ? "#ffffff" : "#7fd4d8";
         ctx.fillRect(x + 18, y + 8, 5, 4);
       }
     }

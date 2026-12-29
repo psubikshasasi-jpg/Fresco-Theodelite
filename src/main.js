@@ -94,6 +94,12 @@ function loop(now) {
       const allPlatforms = [...activePlatforms, ...theodolite.getBridgeColliders()];
       player.update(dt, input, allPlatforms);
       camera.follow(player, dt);
+
+      const activatedStands = level.decorations.filter(
+        (d) => d.type === "theodolite_stand" && d.activated
+      ).length;
+      theodolite.maxBridges = Math.max(1, activatedStands + 1);
+
       theodolite.update(dt, player, input, camera, activePlatforms, level.frescoes);
 
       // Respawn if fallen into a chasm
