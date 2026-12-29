@@ -1,3 +1,5 @@
+const MOSAIC_COLORS = ["#d46a4c", "#c99a49", "#3b6e8c", "#f4ebd9"];
+
 export class Theodolite {
   constructor() {
     this.angle = 0;
@@ -8,6 +10,7 @@ export class Theodolite {
     this.distance = 0;
     this.pulseTimer = 0;
     this.maxRange = 520;
+    this.tesserae = [];
   }
 
   update(dt, player, input, camera, platforms, frescoes) {
@@ -50,10 +53,39 @@ export class Theodolite {
       this.pulseTimer = Math.max(0, this.pulseTimer - dt);
     }
 
-    // Left-click fires a Theodolite survey pulse along the sightline
+    // Update plaster-mosaic tesserae particles
+    for (let i = this.tesserae.length - 1; i >= 0; i--) {
+      const t = this.tesserae[i];
+      t.x += t.vx * dt;
+      t.y += t.vy * dt;
+      t.vy += 260 * dt;
+      t.life -= dt;
+      if (t.life <= 0) {
+        this.tesserae.splice(i, 1);
+      }
+    }
+
+    // Left-click fires a Plaster-Mosaic Theodolite pulse
     if (input.mouse.justPressed) {
-      this.pulseTimer = 0.25;
+      this.pulseTimer = 0.28;
+      this.spawnTesserae(this.endX, this.endY, 10);
       this.checkFrescoSurvey(frescoes, cos, sin, dist);
+    }
+  }
+
+  spawnTesserae(wx, wy, count) {
+    for (let i = 0; i < count; i++) {
+      const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+      const speed = 45 + Math.random() * 90;
+      this.tesserae.push({
+        x: wx,
+        y: wy,
+        vx: Math.cos(a) * speed,
+        vy: Math.sin(a) * speed - 40,
+        size: 3 + (i % 3),
+        color: MOSAIC_COLORS[i % MOSAIC_COLORS.length],
+        life: 0.45 + Math.random() * 0.25,
+      });
     }
   }
 
@@ -67,6 +99,7 @@ export class Theodolite {
       const perpSq = fx * fx + fy * fy - proj * proj;
       if (perpSq <= (f.radius + 10) * (f.radius + 10)) {
         f.collected = true;
+        this.spawnTesserae(f.x, f.y, 16);
       }
     }
   }
@@ -77,10 +110,11 @@ export class Theodolite {
     const ex = Math.round(this.endX - camera.x);
     const ey = Math.round(this.endY - camera.y);
 
-    // Sightline
     ctx.save();
+
+    // Sightline
     if (this.pulseTimer > 0) {
-      ctx.strokeStyle = `rgba(255, 222, 120, ${this.pulseTimer * 3.5})`;
+      ctx.strokeStyle = `rgba(255, 222, 120, ${this.pulseTimer * 3.2})`;
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(ox, oy);
@@ -97,28 +131,52 @@ export class Theodolite {
       ctx.setLineDash([]);
     }
 
-    // Brass reticle at mouse cursor
+    // Rotating brass Theodolite transit scope at player origin
+    ctx.save();
+    ctx.translate(ox, oy);
+    ctx.rotate(this.angle);
+    ctx.fillStyle = "#c99a49";
+    ctx.fillRect(2, -3, 14, 6);
+    ctx.fillStyle = "#7fd4d8";
+    ctx.fillRect(15, -2, 3, 4);
+    ctx.restore();
+
+    // Plaster-mosaic tesserae particles
+    for (const t of this.tesserae) {
+      ctx.globalAlpha = Math.max(0, t.life * 1.6);
+      ctx.fillStyle = t.color;
+      ctx.fillRect(Math.round(t.x - camera.x), Math.round(t.y - camera.y), t.size, t.size);
+    }
+    ctx.globalAlpha = 1;
+
+    // Plaster-mosaic alignment reticle at mouse cursor
     const mx = Math.round(input.mouse.x);
     const my = Math.round(input.mouse.y);
-    ctx.strokeStyle = this.pulseTimer > 0 ? "#ffe37a" : "#c99a49";
+    const active = this.pulseTimer > 0;
+
+    // 3x3 mosaic tile frame
+    const tile = 5;
+    for (let gx = -1; gx <= 1; gx++) {
+      for (let gy = -1; gy <= 1; gy++) {
+        if (gx === 0 && gy === 0) continue;
+        ctx.fillStyle = active
+          ? MOSAIC_COLORS[(gx + gy + 4) % MOSAIC_COLORS.length]
+          : "rgba(244, 235, 217, 0.25)";
+        ctx.fillRect(mx + gx * 8 - tile / 2, my + gy * 8 - tile / 2, tile, tile);
+      }
+    }
+
+    ctx.strokeStyle = active ? "#ffe37a" : "#c99a49";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.arc(mx, my, 9, 0, Math.PI * 2);
-    ctx.moveTo(mx - 13, my);
-    ctx.lineTo(mx - 5, my);
-    ctx.moveTo(mx + 5, my);
-    ctx.lineTo(mx + 13, my);
-    ctx.moveTo(mx, my - 13);
-    ctx.lineTo(mx, my - 5);
-    ctx.moveTo(mx, my + 5);
-    ctx.lineTo(mx, my + 13);
+    ctx.arc(mx, my, 14, 0, Math.PI * 2);
     ctx.stroke();
 
     // Angle & distance readout near reticle
     const deg = Math.round((-this.angle * 180) / Math.PI);
-    ctx.fillStyle = "rgba(244, 235, 217, 0.8)";
+    ctx.fillStyle = "rgba(244, 235, 217, 0.85)";
     ctx.font = "11px monospace";
-    ctx.fillText(`${deg}° · ${Math.round(this.distance)}m`, mx + 14, my - 10);
+    ctx.fillText(`${deg}° · ${Math.round(this.distance)}m`, mx + 18, my - 12);
 
     ctx.restore();
   }
