@@ -9,20 +9,29 @@ export class Theodolite {
     this.endY = 0;
     this.distance = 0;
     this.pulseTimer = 0;
-    this.maxRange = 520;
+    this.maxRange = 900;
     this.tesserae = [];
+    this.lastMouseX = -1;
+    this.lastMouseY = -1;
   }
 
   update(dt, player, input, camera, platforms, frescoes) {
     this.originX = player.x + player.width / 2;
     this.originY = player.y + 16;
 
-    const worldMouseX = input.mouse.x + camera.x;
-    const worldMouseY = input.mouse.y + camera.y;
+    // Rotate via mouse when cursor moves
+    if (input.mouse.x !== this.lastMouseX || input.mouse.y !== this.lastMouseY) {
+      this.lastMouseX = input.mouse.x;
+      this.lastMouseY = input.mouse.y;
+      const worldMouseX = input.mouse.x + camera.x;
+      const worldMouseY = input.mouse.y + camera.y;
+      this.angle = Math.atan2(worldMouseY - this.originY, worldMouseX - this.originX);
+    }
 
-    const dx = worldMouseX - this.originX;
-    const dy = worldMouseY - this.originY;
-    this.angle = Math.atan2(dy, dx);
+    // Also allow fine-tuning rotation with Q / E keys
+    const rotSpeed = 2.4;
+    if (input.isDown("KeyQ")) this.angle -= rotSpeed * dt;
+    if (input.isDown("KeyE")) this.angle += rotSpeed * dt;
 
     // Raycast against platforms to stop the sightline on solid stone/wood
     const step = 6;
@@ -112,24 +121,32 @@ export class Theodolite {
 
     ctx.save();
 
-    // Sightline
-    if (this.pulseTimer > 0) {
-      ctx.strokeStyle = `rgba(255, 222, 120, ${this.pulseTimer * 3.2})`;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(ox, oy);
-      ctx.lineTo(ex, ey);
-      ctx.stroke();
-    } else {
-      ctx.setLineDash([5, 6]);
-      ctx.strokeStyle = "rgba(201, 154, 73, 0.45)";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(ox, oy);
-      ctx.lineTo(ex, ey);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
+    // Straight laser beam from the Theodolite across gaps
+    const pulsing = this.pulseTimer > 0;
+
+    // Outer beam glow
+    ctx.strokeStyle = pulsing
+      ? "rgba(255, 222, 120, 0.55)"
+      : "rgba(127, 212, 216, 0.35)";
+    ctx.lineWidth = pulsing ? 6 : 4;
+    ctx.beginPath();
+    ctx.moveTo(ox, oy);
+    ctx.lineTo(ex, ey);
+    ctx.stroke();
+
+    // Inner straight laser core
+    ctx.strokeStyle = pulsing ? "#fff3b0" : "#8ff5f8";
+    ctx.lineWidth = pulsing ? 2.5 : 1.5;
+    ctx.beginPath();
+    ctx.moveTo(ox, oy);
+    ctx.lineTo(ex, ey);
+    ctx.stroke();
+
+    // Laser impact point across the gap
+    ctx.fillStyle = pulsing ? "#ffe37a" : "#8ff5f8";
+    ctx.beginPath();
+    ctx.arc(ex, ey, pulsing ? 4.5 : 3, 0, Math.PI * 2);
+    ctx.fill();
 
     // Rotating brass Theodolite transit scope at player origin
     ctx.save();
