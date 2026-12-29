@@ -2,54 +2,42 @@ import { RenaissanceBackground } from "./background.js";
 
 export class Level {
   constructor() {
-    this.width = 2400;
+    this.width = 1800;
     this.height = 720;
-    this.spawn = { x: 80, y: 520 };
+    this.spawn = { x: 80, y: 500 };
     this.background = new RenaissanceBackground(960, 540);
 
     this.platforms = [
       // Starting terrace & boundary wall
-      { x: 0, y: 380, width: 28, height: 200, style: "wall" },
-      { x: 0, y: 580, width: 320, height: 140, style: "stone" },
+      { x: 0, y: 360, width: 28, height: 200, style: "wall" },
+      { x: 0, y: 560, width: 340, height: 160, style: "stone" },
 
-      // Wooden scaffold sequence over first chasm
-      { x: 390, y: 540, width: 130, height: 20, style: "wood" },
-      { x: 590, y: 490, width: 130, height: 20, style: "wood" },
-      { x: 790, y: 440, width: 140, height: 20, style: "wood" },
-      { x: 1000, y: 500, width: 130, height: 20, style: "wood" },
+      // Easy wooden platforms leading to the chasm
+      { x: 390, y: 530, width: 150, height: 20, style: "wood" },
+      { x: 600, y: 500, width: 160, height: 20, style: "wood" },
 
-      // Mid-level stone ruin & dividing wall
-      { x: 1200, y: 470, width: 230, height: 28, style: "stone" },
-      { x: 1360, y: 380, width: 26, height: 90, style: "wall" },
-
-      // Second chasm: staggered wooden platforms (upper & lower routes)
-      { x: 1500, y: 420, width: 120, height: 20, style: "wood" },
-      { x: 1690, y: 360, width: 130, height: 20, style: "wood" },
-      { x: 1490, y: 290, width: 130, height: 20, style: "wood" },
-      { x: 1300, y: 230, width: 140, height: 20, style: "wood" },
-      { x: 1890, y: 410, width: 120, height: 20, style: "wood" },
+      // Single tutorial chasm (x: 760 -> 1120) — aim Theodolite across to bridge!
+      { x: 1120, y: 500, width: 160, height: 20, style: "wood" },
 
       // Final courtyard
-      { x: 2080, y: 440, width: 320, height: 280, style: "stone" },
+      { x: 1320, y: 480, width: 480, height: 240, style: "stone" },
     ];
 
     this.decorations = [
-      { type: "lantern", x: 360, y: 540 },
-      { type: "easel", x: 210, y: 544 },
-      { type: "lantern", x: 1220, y: 420 },
-      { type: "balustrade", x: 1940, y: 416, width: 140 },
-      { type: "lantern", x: 2220, y: 400 },
+      { type: "theodolite_stand", x: 240, y: 516 },
+      { type: "easel", x: 160, y: 524 },
+      { type: "lantern", x: 310, y: 520 },
+      { type: "balustrade", x: 1360, y: 456, width: 140 },
+      { type: "lantern", x: 1610, y: 440 },
     ];
 
     this.initialFrescoes = [
-      { x: 455, y: 500, radius: 11 },
-      { x: 860, y: 400, radius: 11 },
-      { x: 1065, y: 460, radius: 11 },
-      { x: 1370, y: 190, radius: 11 },
-      { x: 1755, y: 320, radius: 11 },
+      { x: 465, y: 490, radius: 11 },
+      { x: 940, y: 460, radius: 11 },
+      { x: 1200, y: 460, radius: 11 },
     ];
 
-    this.goal = { x: 2260, y: 360, width: 56, height: 80 };
+    this.goal = { x: 1660, y: 400, width: 56, height: 80 };
     this.reset();
   }
 
@@ -204,6 +192,24 @@ export class Level {
         for (let bx = x + 8; bx < x + d.width - 8; bx += 22) {
           ctx.fillRect(bx, y + 5, 6, 19);
         }
+      } else if (d.type === "theodolite_stand") {
+        // Wooden tripod legs
+        ctx.strokeStyle = "#7a5236";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(x + 12, y + 14);
+        ctx.lineTo(x + 2, y + 44);
+        ctx.moveTo(x + 12, y + 14);
+        ctx.lineTo(x + 22, y + 44);
+        ctx.moveTo(x + 12, y + 14);
+        ctx.lineTo(x + 12, y + 44);
+        ctx.stroke();
+
+        // Brass Theodolite head
+        ctx.fillStyle = "#c99a49";
+        ctx.fillRect(x + 4, y + 6, 16, 8);
+        ctx.fillStyle = "#7fd4d8";
+        ctx.fillRect(x + 18, y + 8, 5, 4);
       }
     }
   }
