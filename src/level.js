@@ -10,22 +10,27 @@ export class Level {
     this.platforms = [
       // Starting terrace & boundary wall
       { x: 0, y: 380, width: 28, height: 200, style: "wall" },
-      { x: 0, y: 580, width: 420, height: 140, style: "stone" },
-      // Wooden scaffold platforms
-      { x: 480, y: 520, width: 150, height: 20, style: "wood" },
-      { x: 690, y: 450, width: 160, height: 20, style: "wood" },
-      { x: 910, y: 380, width: 180, height: 24, style: "arch" },
-      // Lower aqueduct span
-      { x: 620, y: 600, width: 320, height: 120, style: "stone" },
-      // Mid-level ruin & dividing wall
-      { x: 1160, y: 460, width: 240, height: 28, style: "stone" },
-      { x: 1360, y: 370, width: 26, height: 90, style: "wall" },
-      { x: 1470, y: 390, width: 140, height: 20, style: "wood" },
-      { x: 1680, y: 320, width: 160, height: 20, style: "wood" },
-      // High fresco ledge
-      { x: 1320, y: 240, width: 220, height: 24, style: "arch" },
+      { x: 0, y: 580, width: 320, height: 140, style: "stone" },
+
+      // Wooden scaffold sequence over first chasm
+      { x: 390, y: 540, width: 130, height: 20, style: "wood" },
+      { x: 590, y: 490, width: 130, height: 20, style: "wood" },
+      { x: 790, y: 440, width: 140, height: 20, style: "wood" },
+      { x: 1000, y: 500, width: 130, height: 20, style: "wood" },
+
+      // Mid-level stone ruin & dividing wall
+      { x: 1200, y: 470, width: 230, height: 28, style: "stone" },
+      { x: 1360, y: 380, width: 26, height: 90, style: "wall" },
+
+      // Second chasm: staggered wooden platforms (upper & lower routes)
+      { x: 1500, y: 420, width: 120, height: 20, style: "wood" },
+      { x: 1690, y: 360, width: 130, height: 20, style: "wood" },
+      { x: 1490, y: 290, width: 130, height: 20, style: "wood" },
+      { x: 1300, y: 230, width: 140, height: 20, style: "wood" },
+      { x: 1890, y: 410, width: 120, height: 20, style: "wood" },
+
       // Final courtyard
-      { x: 1900, y: 440, width: 500, height: 280, style: "stone" },
+      { x: 2080, y: 440, width: 320, height: 280, style: "stone" },
     ];
 
     this.decorations = [
@@ -37,11 +42,11 @@ export class Level {
     ];
 
     this.initialFrescoes = [
-      { x: 545, y: 480, radius: 11 },
-      { x: 990, y: 340, radius: 11 },
-      { x: 770, y: 560, radius: 11 },
-      { x: 1420, y: 200, radius: 11 },
-      { x: 1750, y: 280, radius: 11 },
+      { x: 455, y: 500, radius: 11 },
+      { x: 860, y: 400, radius: 11 },
+      { x: 1065, y: 460, radius: 11 },
+      { x: 1370, y: 190, radius: 11 },
+      { x: 1755, y: 320, radius: 11 },
     ];
 
     this.goal = { x: 2260, y: 360, width: 56, height: 80 };
