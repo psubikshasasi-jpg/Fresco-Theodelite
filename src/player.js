@@ -1,3 +1,5 @@
+import { sound } from "./sound.js";
+
 const MOVE_ACCEL = 2200;
 const MOVE_DECEL = 2600;
 const MAX_SPEED = 290;
@@ -70,6 +72,7 @@ export class Player {
       this.onGround = false;
       this.coyoteTimer = 0;
       this.jumpBufferTimer = 0;
+      sound.playJump();
     }
 
     // Variable jump height when releasing jump early

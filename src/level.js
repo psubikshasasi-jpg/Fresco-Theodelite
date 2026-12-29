@@ -1,4 +1,5 @@
 import { RenaissanceBackground } from "./background.js";
+import { sound } from "./sound.js";
 
 export class Level {
   constructor(levelNumber = 1) {
@@ -206,6 +207,7 @@ export class Level {
         const dy = py - (d.y + 22);
         if (dx * dx + dy * dy < 48 * 48) {
           d.activated = true;
+          sound.playLaserActivate();
         }
       }
     }

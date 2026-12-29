@@ -3,6 +3,7 @@ import { Player } from "./player.js";
 import { Level } from "./level.js";
 import { Camera } from "./camera.js";
 import { Theodolite } from "./theodolite.js";
+import { sound } from "./sound.js";
 
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
@@ -130,6 +131,7 @@ function winGame() {
 }
 
 function gameOver(reason) {
+  sound.playFall();
   gameState = "gameover";
   overlayCard.classList.remove("victory");
   overlayCard.classList.add("gameover");

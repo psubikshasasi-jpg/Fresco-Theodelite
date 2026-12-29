@@ -1,3 +1,5 @@
+import { sound } from "./sound.js";
+
 const MOSAIC_COLORS = ["#d46a4c", "#c99a49", "#3b6e8c", "#f4ebd9"];
 
 export class Theodolite {
@@ -149,6 +151,7 @@ export class Theodolite {
     if (this.bridges.length > this.maxBridges) {
       this.bridges.shift();
     }
+    sound.playBridgeCreate();
   }
 
   getBridgeColliders() {
