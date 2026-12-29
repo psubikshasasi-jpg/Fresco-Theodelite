@@ -11,6 +11,12 @@ const overlay = document.getElementById("overlay");
 const overlayTitle = document.getElementById("overlay-title");
 const overlaySubtitle = document.getElementById("overlay-subtitle");
 const startBtn = document.getElementById("start-btn");
+const instructionsBtn = document.getElementById("instructions-btn");
+const backBtn = document.getElementById("back-btn");
+const menuPanel = document.getElementById("menu-panel");
+const instructionsPanel = document.getElementById("instructions-panel");
+const lvl1Btn = document.getElementById("lvl1-btn");
+const lvl2Btn = document.getElementById("lvl2-btn");
 const levelDisplay = document.getElementById("level-display");
 const frescoCounter = document.getElementById("fresco-counter");
 const bridgeStatus = document.getElementById("bridge-status");
@@ -102,6 +108,25 @@ function winGame() {
 }
 
 startBtn.addEventListener("click", startGame);
+
+instructionsBtn.addEventListener("click", () => {
+  menuPanel.classList.add("hidden");
+  instructionsPanel.classList.remove("hidden");
+});
+
+backBtn.addEventListener("click", () => {
+  instructionsPanel.classList.add("hidden");
+  menuPanel.classList.remove("hidden");
+});
+
+function selectLevel(num) {
+  loadLevel(num);
+  lvl1Btn.classList.toggle("active", num === 1);
+  lvl2Btn.classList.toggle("active", num === 2);
+}
+
+lvl1Btn.addEventListener("click", () => selectLevel(1));
+lvl2Btn.addEventListener("click", () => selectLevel(2));
 
 function loop(now) {
   const dt = Math.min(0.05, (now - lastTime) / 1000);

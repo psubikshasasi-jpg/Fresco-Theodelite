@@ -134,6 +134,49 @@ body {
   border-radius: 6px;
 }
 
+.controls-list.hidden,
+.hidden {
+  display: none;
+}
+
+.level-select {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.menu-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.level-btn,
+.secondary-btn {
+  appearance: none;
+  border: 1px solid rgba(201, 154, 73, 0.5);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--text-parchment);
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 9px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.level-btn.active {
+  background: rgba(201, 154, 73, 0.25);
+  border-color: var(--border-brass);
+  color: var(--border-brass);
+}
+
+.level-btn:hover,
+.secondary-btn:hover {
+  background: rgba(201, 154, 73, 0.18);
+}
+
 #start-btn {
   appearance: none;
   border: none;
