@@ -132,6 +132,17 @@ export class Level {
         d.activated = false;
       }
     }
+    for (const h of this.plasterHazards) {
+      if (h.baseX === undefined) {
+        h.baseX = h.x;
+        h.baseWidth = h.width;
+        h.maxWidth = h.width + 56;
+        h.dir = 1;
+      }
+      h.x = h.baseX;
+      h.width = h.baseWidth;
+      h.dir = 1;
+    }
   }
 
   getActivePlatforms() {
@@ -167,6 +178,21 @@ export class Level {
         if (p.timer <= 0) {
           p.state = "gone";
         }
+      }
+    }
+
+    // Spread & dry lime plaster hazards dynamically
+    for (const h of this.plasterHazards) {
+      const speed = 24;
+      h.width += h.dir * speed * dt;
+      h.x -= (h.dir * speed * dt) / 2;
+      if (h.width >= h.maxWidth) {
+        h.width = h.maxWidth;
+        h.dir = -1;
+      } else if (h.width <= h.baseWidth) {
+        h.width = h.baseWidth;
+        h.x = h.baseX;
+        h.dir = 1;
       }
     }
 
